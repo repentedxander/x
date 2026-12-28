@@ -18,8 +18,8 @@ export const LAST_PLAYED = `https://raw.githubusercontent.com/${GITHUB}/x/status
 // "playing" presences that aren't games. keep in sync with scripts/last-played.mjs
 export const IGNORED_GAMES = new Set(["cherrion.top"]);
 
-export const STACK = ["html", "css", "javascript", "typescript", "react", "node", "bun", "fastify"];
-export const LEARNING = ["python", "c++"];
+export const STACK = ["html", "css", "javascript", "typescript", "react", "c", "c#", "c++", "lua", "luau"];
+export const LEARNING = ["python", "rust"];
 
 // the lists themselves live in the github readme (see lib/github.ts). these
 // just dress them up: logos and cover art, matched by name
