@@ -66,7 +66,7 @@ function Now() {
               </span>
             )}
             {BADGES.length > 0 && (
-              <span className="flex gap-1.5">
+              <span className="flex flex-wrap gap-1.5">
                 {BADGES.map((b) => (
                   <img key={b.icon} src={b.icon} alt={b.label} title={b.label} className="size-[18px]" />
                 ))}

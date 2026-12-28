@@ -74,6 +74,8 @@ export const BADGES: { label: string; icon: string }[] = [
   { label: "hypesquad balance", icon: "/img/badges/balance.png" },
   { label: "discord badge", icon: "/img/badges/laurel.png" },
   { label: "discord badge", icon: "/img/badges/gem.png" },
+  { label: "active developer", icon: "/img/badges/active-developer.png" },
+  { label: "last meadow online", icon: "/img/badges/last-meadow.png" },
 ];
 
 // "prismarine (formerly breeze)" -> ["prismarine", "formerly breeze"]
