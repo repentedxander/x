@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { DISCORD_ID, IGNORED_GAMES } from "../data";
+import { AVATAR_HASH, DISCORD_ID, IGNORED_GAMES } from "../data";
 
 export type Status = "online" | "idle" | "dnd" | "offline";
 
@@ -31,6 +31,7 @@ export type Presence = {
   games: Game[];
   platforms: string[];
   // profile cosmetics, straight from discord
+  avatar: string | null;
   decoration: string | null;
   nameColors: string[];
   tag: { text: string; badge: string } | null;
@@ -103,6 +104,7 @@ function parse(d: any): Presence {
         start: a.timestamps?.start ?? null,
       })),
     platforms: (["desktop", "web", "mobile"] as const).filter((p) => d[`active_on_discord_${p}`]),
+    avatar: u ? u.avatar : AVATAR_HASH,
     decoration: u?.avatar_decoration_data?.asset
       ? `https://cdn.discordapp.com/avatar-decoration-presets/${u.avatar_decoration_data.asset}.png?size=240&passthrough=true`
       : null,
@@ -126,6 +128,7 @@ let state: Presence = {
   spotify: null,
   games: [],
   platforms: [],
+  avatar: AVATAR_HASH,
   decoration: null,
   nameColors: [],
   tag: null,

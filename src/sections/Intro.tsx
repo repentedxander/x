@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Logo from "../components/Logo";
 import { LastPlayed, Playing, Track } from "../components/NowPlaying";
 import { STATUS } from "../components/status";
-import { avatar, DISCORD_ID, GITHUB, LEARNING, SOCIALS, STACK } from "../data";
+import { avatar, BADGES, DISCORD_ID, GITHUB, LEARNING, SOCIALS, STACK } from "../data";
 import { ago, useDiscordProfile, useNow } from "../lib/hooks";
 import { useLanyard } from "../lib/lanyard";
 import { useGithub, type Repo } from "../lib/github";
@@ -23,11 +23,11 @@ const Mention = ({ name, href, src }: { name: string; href: string; src?: string
 
 // the pfp the way discord draws it: decoration at 1.2x, status in the corner
 function Pfp() {
-  const { decoration, status } = useLanyard();
+  const { avatar: hash, decoration, status } = useLanyard();
   const s = STATUS[status];
   return (
     <div className="relative size-20">
-      <img src={avatar(160)} alt="xander's avatar" className="size-full rounded-full object-cover" />
+      <img src={avatar(hash, 160)} alt="xander's avatar" className="size-full rounded-full object-cover" />
       {decoration && <img src={decoration} alt="" className="pointer-events-none absolute -inset-[10%] size-[120%] max-w-none" />}
       <span role="img" aria-label={`${s.label} on discord`} title={s.label} className="absolute bottom-0 right-0 size-5 rounded-full border-4 border-page" style={{ background: s.color }} />
     </div>
@@ -46,7 +46,6 @@ function Now() {
   const dc = useDiscordProfile(DISCORD_ID);
   const { readme, repos, extra } = useGithub();
   const now = useNow(60_000);
-  const badges = dc?.badges.length ? dc.badges : p.badges;
   const last = [...repos, ...extra]
     .filter((r) => !r.fork && r.name.toLowerCase() !== GITHUB)
     .reduce<Repo | null>((a, r) => (!a || r.pushed_at > a.pushed_at ? r : a), null);
@@ -66,10 +65,10 @@ function Now() {
                 {p.tag.text}
               </span>
             )}
-            {badges.length > 0 && (
+            {BADGES.length > 0 && (
               <span className="flex gap-1.5">
-                {badges.map((b) => (
-                  <img key={b.label} src={b.icon} alt={b.label} title={b.label} className="size-[18px]" />
+                {BADGES.map((b) => (
+                  <img key={b.icon} src={b.icon} alt={b.label} title={b.label} className="size-[18px]" />
                 ))}
               </span>
             )}
@@ -112,7 +111,7 @@ export default function Intro() {
           i'm <span className="font-medium text-fg">xander</span>, a 15 year old <span className="font-medium text-fg">fullstack dev</span> and{" "}
           <span className="font-medium text-fg">web porter</span>. founder and owner of{" "}
           <Mention name="sapphire" href="https://sapphiree.pages.dev/" src="/img/logos/sapphire.png" />, dev/contributor of{" "}
-          <Mention name="zaryan.icu" href="https://zaryan.icu/" src="/img/logos/zaryan.png" />.
+          <Mention name="zaryan.icu" href="https://zaryan.icu/" src="/img/logos/zaryan.svg" />.
         </h1>
         <p className="mt-4 text-pretty">
           i use {STACK.join(", ")}. learning {LEARNING.join(" and ")}.

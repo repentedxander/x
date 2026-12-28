@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { avatar, COUNTER } from "../data";
+import { avatar, COUNTER, LAST_PLAYED } from "../data";
 import { paletteFromPixels } from "../../scripts/button/palette.mjs";
 
 export function useNow(every = 1000): number {
@@ -53,10 +53,10 @@ const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 let profileReq: Promise<DiscordProfile | null> | null = null;
 
 // the pfp's two main tones (see scripts/button/palette.mjs)
-async function pfpTheme(): Promise<[string, string] | null> {
+async function pfpTheme(hash: string | null): Promise<[string, string] | null> {
   const img = new Image();
   img.crossOrigin = "anonymous";
-  img.src = avatar(64);
+  img.src = avatar(hash, 64);
   try {
     await img.decode();
   } catch {
@@ -83,7 +83,7 @@ export function useDiscordProfile(id: string): DiscordProfile | null {
         const tc: number[] | undefined = j.user_profile?.theme_colors;
         return {
           banner: hash ? `https://cdn.discordapp.com/banners/${id}/${hash}.${hash.startsWith("a_") ? "gif" : "png"}?size=600` : null,
-          theme: tc?.length === 2 ? [hex(tc[0]), hex(tc[1])] : await pfpTheme(),
+          theme: tc?.length === 2 ? [hex(tc[0]), hex(tc[1])] : await pfpTheme(j.user.avatar),
           pronouns: j.user_profile?.pronouns ?? "",
           badges: (j.badges ?? []).map((b: { description: string; icon: string }) => ({
             label: b.description,
@@ -109,46 +109,27 @@ export function useDiscordProfile(id: string): DiscordProfile | null {
   return profile;
 }
 
-export type GameSession = { name: string; icon: string | null; start: number; end: number };
-export type GameTotal = { name: string; icon: string | null; ms: number; sessions: number; last: number };
-export type GameLog = {
-  since: number | null;
-  live: { name: string; icon: string | null; start: number }[];
-  recent: GameSession[];
-  top: GameTotal[];
-};
+// the last game seen on discord. end is null while the session is still going
+export type LastGame = { name: string; start: number; end: number | null };
 
-// recorded by the counter worker's cron, see workers/counter. one poll shared
-// by everything that shows it
-let gameLog: GameLog | null = null;
-const gameSubs = new Set<(l: GameLog) => void>();
-let gamePoll: ReturnType<typeof setInterval> | undefined;
-function pullGames() {
-  fetch(`${COUNTER}/games`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => {
-      if (j && Array.isArray(j.top)) {
-        gameLog = j;
-        gameSubs.forEach((f) => f(j));
-      }
-    })
-    .catch(() => {});
-}
-
-export function useGameLog(): GameLog | null {
-  const [log, setLog] = useState<GameLog | null>(gameLog);
+// undefined while loading, null when nothing has been recorded yet
+export function useLastGame(): LastGame | null | undefined {
+  const [last, setLast] = useState<LastGame | null>();
   useEffect(() => {
-    gameSubs.add(setLog);
-    if (!gamePoll) {
-      pullGames();
-      gamePoll = setInterval(pullGames, 60_000);
-    }
+    let alive = true;
+    const pull = () =>
+      fetch(LAST_PLAYED)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => alive && setLast(j?.name ? j : null))
+        .catch(() => alive && setLast((l) => l ?? null));
+    pull();
+    const id = setInterval(pull, 5 * 60_000);
     return () => {
-      gameSubs.delete(setLog);
-      if (!gameSubs.size) gamePoll = (clearInterval(gamePoll), undefined);
+      alive = false;
+      clearInterval(id);
     };
   }, []);
-  return log;
+  return last;
 }
 
 export function ago(ms: number): string {
@@ -160,13 +141,6 @@ export function ago(ms: number): string {
   if (h < 24) return `${h}h ago`;
   const d = Math.round(h / 24);
   return d < 30 ? `${d}d ago` : `${Math.round(d / 30)}mo ago`;
-}
-
-export function duration(ms: number): string {
-  const m = Math.floor(ms / 60000);
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  return `${h}h ${m % 60}m`;
 }
 
 export function clock(ms: number): string {

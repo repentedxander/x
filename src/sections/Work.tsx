@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { List, Row } from "../components/List";
 import Logo from "../components/Logo";
-import { GITHUB, PORT_ART, splitName } from "../data";
-import { duration, useGameLog, useNow } from "../lib/hooks";
+import { GAMES, GITHUB, PORT_ART, splitName } from "../data";
 import { useGithub, type Entry, type Repo } from "../lib/github";
 import { useLanyard } from "../lib/lanyard";
 
@@ -104,7 +103,7 @@ export function Ports() {
     <Section title="webports">
       <div className="mt-4 grid gap-x-4 gap-y-6 sm:grid-cols-2">
         {ports.map((e) => {
-          const art = PORT_ART.find(([re]) => re.test(e.name))?.[1];
+          const art = PORT_ART[e.name.toLowerCase()];
           const Tag = e.href ? "a" : "div";
           return (
             <Tag key={e.name} href={e.href} target="_blank" rel="noreferrer" className="group">
@@ -114,13 +113,13 @@ export function Ports() {
                     src={art}
                     alt=""
                     loading="lazy"
-                    className={`aspect-[8/3] w-full object-cover transition-transform duration-500 ease-out group-[a]:group-hover:scale-[1.04] ${e.href ? "" : "opacity-50 grayscale"}`}
+                    className="aspect-[460/215] w-full object-cover transition-transform duration-500 ease-out group-[a]:group-hover:scale-[1.04]"
                   />
                 </span>
               )}
               <span className="mt-2.5 flex justify-between gap-4">
                 <span className="font-medium text-fg">{splitName(e.name)[0]}</span>
-                <span className="group-[a]:group-hover:text-fg">{e.href ? "play" : "in progress"}</span>
+                <span className="group-[a]:group-hover:text-fg">{e.href ? "play" : e.role}</span>
               </span>
             </Tag>
           );
@@ -132,31 +131,15 @@ export function Ports() {
 
 export function Games() {
   const { games } = useLanyard();
-  const log = useGameLog();
-  const now = useNow(1000);
-
-  // fold the live session into the recorded totals so it grows while playing
-  const top = (log?.top ?? []).map((t) => ({ ...t }));
-  for (const g of games) {
-    const start = log?.live.find((l) => l.name === g.name)?.start ?? g.start;
-    if (!start) continue;
-    const t = top.find((x) => x.name === g.name);
-    if (t) t.ms += now - start;
-    else top.push({ name: g.name, icon: g.icon, ms: now - start, sessions: 0, last: now });
-  }
-  top.sort((a, b) => b.ms - a.ms);
-  const shown = top.slice(0, 5);
-  if (!shown.length) return null;
-
   return (
-    <Section title="games" aside={log?.since && `since ${new Date(log.since).toLocaleDateString("en-US", { month: "long", year: "numeric" }).toLowerCase()}`}>
+    <Section title="games">
       <List>
-        {shown.map((t) => (
-          <Row key={t.name}>
-            <Logo name={t.name} src={t.icon} />
-            <span className="truncate font-medium text-fg">{t.name}</span>
-            {games.some((g) => g.name === t.name) && <span className="shrink-0 text-[#3ddc84]">playing</span>}
-            <span className="ml-auto shrink-0 tabular-nums">{duration(t.ms)}</span>
+        {GAMES.map((g) => (
+          <Row key={g.name}>
+            <Logo name={g.name} src={g.icon} />
+            <span className="truncate font-medium text-fg">{g.name}</span>
+            {games.some((x) => x.name.toLowerCase() === g.name.toLowerCase()) && <span className="shrink-0 text-[#3ddc84]">playing</span>}
+            <span className="ml-auto shrink-0 tabular-nums">{g.time}</span>
           </Row>
         ))}
       </List>

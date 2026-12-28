@@ -1,0 +1,46 @@
+# saves the last game seen on discord to last-played.json on the "status"
+# branch, which the site reads. commits only when a game starts or stops.
+
+name: last played
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: last-played
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: open the status branch
+        run: |
+          if git fetch --depth 1 origin status; then
+            git worktree add -B status status-branch FETCH_HEAD
+          else
+            git worktree add --detach --no-checkout status-branch
+            git -C status-branch checkout --orphan status
+            git -C status-branch rm -rfq --cached . || true
+          fi
+
+      - run: node scripts/last-played.mjs status-branch/last-played.json
+
+      - name: save
+        working-directory: status-branch
+        run: |
+          [ -f last-played.json ] || exit 0
+          git add last-played.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "[skip ci] last played"
+          git push origin HEAD:status

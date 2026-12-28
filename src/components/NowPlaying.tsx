@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { ago, clock, useGameLog, useNow } from "../lib/hooks";
+import { ago, clock, useLastGame, useNow } from "../lib/hooks";
 import type { Game, Spotify } from "../lib/lanyard";
 import { SpotifyIcon } from "./Icons";
 
@@ -43,14 +43,16 @@ export function Playing({ g }: { g: Game }) {
   );
 }
 
-// nothing live: the last recorded session, so there's always something
+// nothing live: the last recorded session. the recorder runs every few minutes,
+// so a game that was only just closed can still be marked as going
 export function LastPlayed() {
-  const last = useGameLog()?.recent[0];
+  const last = useLastGame();
   const now = useNow(60_000);
-  if (!last) return "…";
+  if (last === undefined) return "…";
+  if (!last) return "nothing yet";
   return (
     <>
-      <span className="text-fg">{last.name}</span>, {ago(now - last.end)}
+      <span className="text-fg">{last.name}</span>, {last.end ? ago(now - last.end) : "just now"}
     </>
   );
 }

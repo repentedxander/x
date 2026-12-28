@@ -2,12 +2,18 @@ export const DISCORD_ID = "1430606122007396563";
 export const GITHUB = "repentedxander";
 export const COUNTER = "https://counter.x8r.dev";
 
-// always the current github pfp (by account id, so it's CORS-readable and
-// survives renames). github caches it for 5 minutes
-export const GITHUB_ID = 276731771;
-export const avatar = (size = 256) => `https://avatars.githubusercontent.com/u/${GITHUB_ID}?s=${size}`;
+// the pfp comes from discord. lanyard sends the current hash; this one is only
+// for the first paint, before it answers
+export const AVATAR_HASH = "a0536bb4b0463017d19a9dc05d9ef430";
+export const avatar = (hash: string | null = AVATAR_HASH, size = 256) =>
+  hash
+    ? `https://cdn.discordapp.com/avatars/${DISCORD_ID}/${hash}.${hash.startsWith("a_") ? "gif" : "png"}?size=${size}`
+    : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(DISCORD_ID) >> 22n) % 6n)}.png`;
 
-// "playing" presences that aren't games. keep in sync with workers/counter
+// written by .github/workflows/last-played.yml, on its own branch
+export const LAST_PLAYED = `https://raw.githubusercontent.com/${GITHUB}/x/status/last-played.json`;
+
+// "playing" presences that aren't games. keep in sync with scripts/last-played.mjs
 export const IGNORED_GAMES = new Set(["cherrion.top"]);
 
 export const STACK = ["html", "css", "javascript", "typescript", "react", "node", "bun", "fastify"];
@@ -31,13 +37,41 @@ export const LOGOS: Record<string, string> = {
   "stratus-api": "/img/stratus.svg",
   "nimbus-api": "/img/stratus.svg",
   sapphire: "/img/logos/sapphire.png",
-  "zaryan.icu": "/img/logos/zaryan.png",
+  "zaryan.icu": "/img/logos/zaryan.svg",
 };
 
-// webport cover art, matched by a word in the name
-export const PORT_ART: [RegExp, string][] = [
-  [/crashout/i, "/img/logos/crashout-crew.jpg"],
-  [/dungeons/i, "/img/logos/minecraft-dungeons.jpg"],
+// webport cover art, by name: steam's header images
+const steam = (id: number) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg`;
+export const PORT_ART: Record<string, string> = {
+  postal: steam(232770),
+  "postal 2": steam(223470),
+  "human fall flat": steam(477160),
+  "gta 3": steam(12100),
+  "half life": steam(70),
+  "half life 2": steam(220),
+  "half life blue shift": steam(130),
+  "half life opposing force": steam(50),
+  rounds: steam(1557740),
+};
+
+// playtime, shown in this order. edit the hours here
+export const GAMES: { name: string; time: string; icon: string }[] = [
+  { name: "Postal 2", time: "621h 11m", icon: "/img/logos/postal2.png" },
+  { name: "Fortnite", time: "83h 46m", icon: "https://dcdn.dstn.to/app-icons/432980957394370572" },
+  { name: "GTA V Enhanced", time: "47h 54m", icon: "https://dcdn.dstn.to/app-icons/356876176465199104" },
+  { name: "Roblox", time: "4h 1m", icon: "https://dcdn.dstn.to/app-icons/363445589247131668" },
+];
+
+// discord doesn't share these with other sites, so they're set by hand
+export const BADGES: { label: string; icon: string }[] = [
+  { label: "discord badge", icon: "/img/badges/triangle.png" },
+  { label: "discord badge", icon: "/img/badges/controller.png" },
+  { label: "primordial, 10+ years", icon: "/img/badges/primordial.png" },
+  { label: "discord badge", icon: "/img/badges/computer.png" },
+  { label: "discord badge", icon: "/img/badges/sword.png" },
+  { label: "hypesquad balance", icon: "/img/badges/balance.png" },
+  { label: "discord badge", icon: "/img/badges/laurel.png" },
+  { label: "discord badge", icon: "/img/badges/gem.png" },
 ];
 
 // "prismarine (formerly breeze)" -> ["prismarine", "formerly breeze"]

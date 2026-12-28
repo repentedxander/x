@@ -91,7 +91,7 @@ export function parseReadme(md: string): Readme {
 }
 
 const FALLBACK = parseReadme(fallbackMd);
-const KEY = "xander:gh:v1";
+const KEY = "xander:gh:v2";
 const TTL = 10 * 60 * 1000;
 
 type Cached = GithubData & { t: number };
@@ -117,7 +117,7 @@ async function load(prev: Cached | null): Promise<GithubData> {
     json(`https://api.github.com/users/${GITHUB}/repos?per_page=100&sort=pushed`),
     json(`https://api.github.com/users/${GITHUB}`),
   ]);
-  const readme = md ? parseReadme(md) : (prev?.readme ?? FALLBACK);
+  const readme = md ? parseReadme(md) : FALLBACK;
   const extra = await Promise.all(
     readme.apis.map(async (e) => {
       const [, owner, name] = e.href?.match(/github\.com\/([^/]+)\/([^/#?]+)/) ?? [];

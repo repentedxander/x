@@ -20,7 +20,7 @@ export default function LiveButton({ className = "" }: { className?: string }) {
       aria-label="x8r.dev 88x31 button"
     >
       <span className="pfp">
-        <img src={avatar(96)} alt="" />
+        <img src={avatar(p.avatar, 96)} alt="" />
       </span>
       {p.decoration && <img className="deco" src={p.decoration} alt="" />}
       <span className="t">
