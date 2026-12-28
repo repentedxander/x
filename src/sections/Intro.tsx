@@ -111,7 +111,8 @@ export default function Intro() {
           i'm <span className="font-medium text-fg">xander</span>, a 15 year old <span className="font-medium text-fg">fullstack dev</span> and{" "}
           <span className="font-medium text-fg">web porter</span>. founder and owner of{" "}
           <Mention name="sapphire" href="https://sapphiree.pages.dev/" src="/img/logos/sapphire.png" />, dev/contributor of{" "}
-          <Mention name="zaryan.icu" href="https://zaryan.icu/" src="/img/logos/zaryan.svg" />.
+          <Mention name="zaryan.icu" href="https://zaryan.icu/" src="/img/logos/zaryan.svg" /> & dev of{" "}
+          <Mention name="CheddarOS" href="https://go-cheddarian.pages.dev/" src="/img/logos/cheddaros.png" />.
         </h1>
         <p className="mt-4 text-pretty">
           i use {STACK.join(", ")}. learning {LEARNING.join(" and ")}.
