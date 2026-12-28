@@ -91,7 +91,7 @@ export function parseReadme(md: string): Readme {
 }
 
 const FALLBACK = parseReadme(fallbackMd);
-const KEY = "xander:gh:v2";
+const KEY = "xander:gh:v3";
 const TTL = 10 * 60 * 1000;
 
 type Cached = GithubData & { t: number };

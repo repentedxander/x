@@ -24,6 +24,7 @@ export const LEARNING = ["python", "rust"];
 // the lists themselves live in the github readme (see lib/github.ts). these
 // just dress them up: logos and cover art, matched by name
 export const LOGOS: Record<string, string> = {
+  cheddaros: "/img/logos/cheddaros.png",
   cherri: "/img/logos/cherri.png",
   quasar: "/img/logos/quasar.png",
   toustream: "/img/logos/toustream.png",

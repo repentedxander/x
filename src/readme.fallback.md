@@ -4,6 +4,7 @@ fullstack developer and web porter.
 ## projects i own/help with
 - [sapphire (formerly vaulted)](https://sapphiree.pages.dev/) (owner)
 - [zaryan.icu](https://zaryan.icu/) (dev/contributor)
+- [CheddarOS](https://go-cheddarian.pages.dev/) (developer)
 
 ## my webports
 - postal (original)
