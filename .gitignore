@@ -1,0 +1,19 @@
+node_modules
+dist
+*.tsbuildinfo
+*.local
+*.log
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+*.sw?
+
+workers
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

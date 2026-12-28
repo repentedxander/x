@@ -1,0 +1,36 @@
+{
+  "name": "x8rsite",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "deploy": "bun run build && wrangler pages deploy dist --project-name x8rsite --branch main",
+    "button": "node scripts/button/render.mjs"
+  },
+  "dependencies": {
+    "@uimaxbai/am-lyrics": "^1.11.2",
+    "inter-ui": "^4.1.1",
+    "motion": "^14.9.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "gifenc": "^1.0.3",
+    "playwright": "^1.64.1",
+    "pngjs": "^7.0.0",
+    "tailwindcss": "^4.3.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "wrangler": "^4.157.0"
+  },
+  "patchedDependencies": {
+    "@uimaxbai/am-lyrics@1.11.2": "patches/@uimaxbai%2Fam-lyrics@1.11.2.patch"
+  }
+}

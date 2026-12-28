@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "inter-ui/inter-variable.css";
+
+/* the discord profile theme (or the pfp's colours), set by App.tsx */
+@property --theme-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #323231;
+}
+@property --theme-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ccc6b4;
+}
+
+@theme {
+  --color-page: var(--page);
+  --color-fg: var(--fg);
+  --font-sans: "InterVariable", ui-sans-serif, system-ui, sans-serif;
+  /* the glyph variants kelp's default font turns on */
+  --font-sans--font-feature-settings: "tnum", "zero", "cv01", "cv02", "cv03", "cv04", "cv06", "cv09", "cv10", "cv11",
+    "cv13", "ss08", "dlig";
+}
+
+:root {
+  color-scheme: dark;
+  /* the theme's hues at fixed lightness, so any theme stays dark and readable */
+  --page: oklch(from var(--theme-a) 0.175 min(c, 0.02) h);
+  --fg: oklch(from var(--theme-b) 0.96 min(c, 0.012) h);
+  --muted: oklch(from var(--theme-b) 0.69 min(c, 0.015) h);
+  transition:
+    --theme-a 1s ease,
+    --theme-b 1s ease;
+}
+html {
+  background: var(--page);
+}
+body {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--fg);
+  color: var(--page);
+}
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@layer components {
+  .link {
+    color: var(--fg);
+    text-decoration: underline 1px color-mix(in oklab, var(--fg) 30%, transparent);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.15s;
+  }
+  .link:hover {
+    text-decoration-color: var(--fg);
+  }
+}
+
+/* sized down: the compact variables are its under-520px layout, the base ones
+   everything above that. the box bleeds 14px past the column (the compact
+   layout's own inline padding) so line blur isn't sliced off at the sides */
+.lyrics {
+  display: block;
+  height: 112px;
+  margin: 12px -14px 0;
+  overflow: hidden;
+  --lyplus-font-size-base: 20px;
+  --am-lyrics-line-spacing: 4px;
+  --lyrics-scroll-padding-top: 24%;
+  --am-lyrics-compact-font-size: 20px;
+  --am-lyrics-compact-line-spacing: 4px;
+  --am-lyrics-compact-selected-position: 24%;
+  --am-lyrics-inline-padding: 14px;
+  --lyplus-padding-line: 0px;
+  /* fade both edges: lines scroll out through the top too */
+  mask-image: linear-gradient(transparent, #000 24px, #000 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
