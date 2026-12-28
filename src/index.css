@@ -2,11 +2,6 @@
 @import "inter-ui/inter-variable.css";
 
 /* the discord profile theme (or the pfp's colours), set by App.tsx */
-@property --theme-a {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #323231;
-}
 @property --theme-b {
   syntax: "<color>";
   inherits: true;
@@ -24,13 +19,11 @@
 
 :root {
   color-scheme: dark;
-  /* the theme's hues at fixed lightness, so any theme stays dark and readable */
-  --page: oklch(from var(--theme-a) 0.175 min(c, 0.02) h);
+  --page: #000;
+  /* the theme's hue at fixed lightness, so any theme stays readable */
   --fg: oklch(from var(--theme-b) 0.96 min(c, 0.012) h);
   --muted: oklch(from var(--theme-b) 0.69 min(c, 0.015) h);
-  transition:
-    --theme-a 1s ease,
-    --theme-b 1s ease;
+  transition: --theme-b 1s ease;
 }
 html {
   background: var(--page);
