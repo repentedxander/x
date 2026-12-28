@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
 import { DISCORD_ID } from "./data";
 import { useDiscordProfile } from "./lib/hooks";
-import Buttons from "./sections/Buttons";
 import Intro from "./sections/Intro";
 import { Code, Games, Ports, Projects } from "./sections/Work";
+import Views from "./sections/Views";
 
 export default function App() {
   const theme = useDiscordProfile(DISCORD_ID)?.theme;
@@ -26,7 +26,7 @@ export default function App() {
           <Ports />
           <Games />
         </main>
-        <Buttons />
+        <Views />
       </div>
     </MotionConfig>
   );

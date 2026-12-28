@@ -1,6 +1,5 @@
 // two theme colours taken from the pfp, for when the discord profile has no
-// nitro theme. shared by the site (src/lib/hooks.ts) and render.mjs so the
-// page and the 88x31 agree.
+// nitro theme.
 //
 // splits the pixels a circular avatar actually shows into their two main tones
 // (2-means, seeded from the darkest and lightest pixel) and returns

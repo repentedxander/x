@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { avatar, COUNTER, LAST_PLAYED } from "../data";
-import { paletteFromPixels } from "../../scripts/button/palette.mjs";
+import { paletteFromPixels } from "./palette.mjs";
 
 export function useNow(every = 1000): number {
   const [now, setNow] = useState(Date.now);
@@ -11,19 +11,25 @@ export function useNow(every = 1000): number {
   return now;
 }
 
-// counts this visit once per tab session so refreshes don't inflate it
+// counts this visit once per tab session so refreshes don't inflate it, and
+// never counts local development
 export function useViewCount(): number | null {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     let alive = true;
-    let counted = false;
+    let counted = ["localhost", "127.0.0.1"].includes(location.hostname);
     try {
-      counted = sessionStorage.getItem("x8r:counted") === "1";
-      sessionStorage.setItem("x8r:counted", "1");
+      counted ||= sessionStorage.getItem("xander:counted") === "1";
     } catch {}
-    fetch(`${COUNTER}/${counted ? "" : "up"}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => alive && typeof j?.count === "number" && setCount(j.count))
+    fetch(`https://abacus.jasoncameron.dev/${counted ? "get" : "hit"}/${COUNTER}`)
+      .then((r) => (r.ok ? r.json() : r.status === 404 ? { value: 0 } : null))
+      .then((j) => {
+        if (typeof j?.value !== "number") return;
+        try {
+          if (!counted) sessionStorage.setItem("xander:counted", "1");
+        } catch {}
+        if (alive) setCount(j.value);
+      })
       .catch(() => {});
     return () => {
       alive = false;
@@ -42,17 +48,10 @@ export type DiscordProfile = {
   games: string[];
 };
 
-// discord's rule of thumb for themed profiles: light top colour, light card
-export function isLight(hexColor: string): boolean {
-  const n = parseInt(hexColor.slice(1), 16);
-  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255];
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6;
-}
-
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 let profileReq: Promise<DiscordProfile | null> | null = null;
 
-// the pfp's two main tones (see scripts/button/palette.mjs)
+// the pfp's two main tones (see palette.mjs)
 async function pfpTheme(hash: string | null): Promise<[string, string] | null> {
   const img = new Image();
   img.crossOrigin = "anonymous";

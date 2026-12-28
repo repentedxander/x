@@ -1,6 +1,8 @@
 export const DISCORD_ID = "1430606122007396563";
 export const GITHUB = "repentedxander";
-export const COUNTER = "https://counter.x8r.dev";
+// free hosted counter (abacus.jasoncameron.dev). it starts at the first visit;
+// change the last part to start over from 0
+export const COUNTER = "repentedxander-x/views";
 
 // the pfp comes from discord. lanyard sends the current hash; this one is only
 // for the first paint, before it answers
@@ -88,30 +90,4 @@ export const SOCIALS: Social[] = [
   { key: "discord", label: "discord", href: `https://discord.com/users/${DISCORD_ID}` },
   { key: "github", label: "github", href: `https://github.com/${GITHUB}` },
   { key: "email", label: "email", href: "mailto:me@diddy.pics" },
-];
-
-export type ButtonItem = { src: string; alt: string; href?: string };
-
-// 88x31s of sites/tools i like
-export const BUTTONS: ButtonItem[] = [
-  { src: "/img/buttons/geeked.png", alt: "geeked.wtf", href: "https://geeked.wtf/" },
-  { src: "/img/buttons/github.png", alt: "GitHub", href: "https://github.com/" },
-  { src: "/img/buttons/discord.png", alt: "Discord", href: "https://discord.com/" },
-  { src: "/img/buttons/spotify.png", alt: "Spotify", href: "https://spotify.com/" },
-  { src: "/img/buttons/steam.png", alt: "Steam", href: "https://store.steampowered.com/" },
-  { src: "/img/buttons/vscode.png", alt: "VS Code", href: "https://code.visualstudio.com/" },
-  { src: "/img/buttons/ublock.png", alt: "uBlock Origin", href: "https://ublockorigin.com/" },
-  { src: "/img/buttons/endeavour.png", alt: "EndeavourOS", href: "https://endeavouros.com/" },
-  { src: "/img/buttons/minecraft.png", alt: "Minecraft", href: "https://minecraft.net/" },
-  { src: "/img/buttons/gd.png", alt: "Geometry Dash", href: "https://store.steampowered.com/app/322170/Geometry_Dash/" },
-  { src: "/img/buttons/hollowknight.png", alt: "Hollow Knight", href: "https://store.steampowered.com/app/367520/Hollow_Knight/" },
-  { src: "/img/buttons/slqnt.png", alt: "slqnt", href: "https://slqnt.dev" },
-  { src: "/img/buttons/rogo.png", alt: "rogo.best", href: "https://rogo.best/" },
-  { src: "/img/buttons/spark.png", alt: "spark", href: "https://github.com/problematicdesire" },
-  { src: "/img/buttons/proudparrot.png", alt: "proudparrot2", href: "https://github.com/proudparrot2" },
-  { src: "/img/buttons/technonyte.png", alt: "technonyte" },
-  { src: "/img/buttons/starlight.jpg", alt: "starlight" },
-  { src: "/img/buttons/react.png", alt: "React", href: "https://react.dev" },
-  { src: "/img/buttons/helium.png", alt: "Helium", href: "https://helium.computer/" },
-  { src: "/img/buttons/linux.png", alt: "GNU/Linux", href: "https://www.linux.org/" },
 ];
