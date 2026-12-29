@@ -98,5 +98,7 @@ export const SOCIALS: Social[] = [
 // 88x31 buttons at the bottom of the page. put the image in public/img/buttons
 // and add a line here; href is optional
 export const BUTTONS: { src: string; alt: string; href?: string }[] = [
+  // my own: opens the image, so people can grab it for their site
+  { src: "/img/buttons/xander.png", alt: "xander", href: "/img/buttons/xander.png" },
   { src: "/img/buttons/zaryan.png", alt: "zaryan.icu", href: "https://zaryan.icu/" },
 ];
