@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
+import { GAMES } from "../data";
 import { ago, clock, useLastGame, useNow } from "../lib/hooks";
 import type { Game, Spotify } from "../lib/lanyard";
 import { SpotifyIcon } from "./Icons";
@@ -33,10 +34,23 @@ export function Track({ sp }: { sp: Spotify }) {
   );
 }
 
+function GameIcon({ g }: { g: Game }) {
+  const [broken, setBroken] = useState<string>();
+  const known = GAMES.find((x) => x.name.toLowerCase() === g.name.toLowerCase())?.icon;
+  const src = known ?? g.icon;
+  if (!src || src === broken) return null;
+  return (
+    <span className="mr-2 inline-block size-5 overflow-hidden rounded-[5px] align-[-0.25em]">
+      <img src={src} alt="" onError={() => setBroken(src)} className={`size-full object-cover ${!known && g.padded ? "scale-[1.7]" : ""}`} />
+    </span>
+  );
+}
+
 export function Playing({ g }: { g: Game }) {
   const now = useNow(1000);
   return (
     <>
+      <GameIcon g={g} />
       <span className="text-fg">{g.name}</span>
       {g.start && <span className="tabular-nums"> for {clock(now - g.start)}</span>}
     </>

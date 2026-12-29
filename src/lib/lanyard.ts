@@ -18,6 +18,8 @@ export type Game = {
   details?: string;
   state?: string;
   icon: string | null;
+  // the app's own logo, sitting in a wide empty border (vs code)
+  padded: boolean;
   start: number | null;
 };
 
@@ -53,13 +55,16 @@ type RawActivity = {
   details?: string;
   application_id?: string;
   timestamps?: { start?: number };
-  assets?: { large_image?: string };
+  assets?: { large_image?: string; small_image?: string; small_text?: string };
   emoji?: { name?: string; id?: string; animated?: boolean };
 };
 
-// same mapping the counter worker uses when recording sessions
+// editors put the open file's type in the large image and their own logo in the
+// small one, labelled with their name
+const ownLogo = (a: RawActivity) => !!a.assets?.small_image && a.assets.small_text === a.name;
+
 export function activityIcon(a: RawActivity): string | null {
-  const img = a.assets?.large_image;
+  const img = ownLogo(a) ? a.assets?.small_image : a.assets?.large_image;
   if (img?.startsWith("mp:external/")) {
     return `https://media.discordapp.net/external/${img.slice("mp:external/".length)}`;
   }
@@ -101,6 +106,7 @@ function parse(d: any): Presence {
         details: a.details,
         state: a.state,
         icon: activityIcon(a),
+        padded: ownLogo(a),
         start: a.timestamps?.start ?? null,
       })),
     platforms: (["desktop", "web", "mobile"] as const).filter((p) => d[`active_on_discord_${p}`]),
