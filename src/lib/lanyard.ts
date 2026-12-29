@@ -13,13 +13,15 @@ export type Spotify = {
   end: number;
 };
 
+// padded: a logo sitting in a wide empty border (vs code)
+export type Icon = { src: string; padded?: boolean };
+
 export type Game = {
   name: string;
   details?: string;
   state?: string;
-  icon: string | null;
-  // the app's own logo, sitting in a wide empty border (vs code)
-  padded: boolean;
+  // best first; the next one is used if one doesn't load
+  icons: Icon[];
   start: number | null;
 };
 
@@ -63,17 +65,23 @@ type RawActivity = {
 // small one, labelled with their name
 const ownLogo = (a: RawActivity) => !!a.assets?.small_image && a.assets.small_text === a.name;
 
-export function activityIcon(a: RawActivity): string | null {
-  const img = ownLogo(a) ? a.assets?.small_image : a.assets?.large_image;
-  if (img?.startsWith("mp:external/")) {
-    return `https://media.discordapp.net/external/${img.slice("mp:external/".length)}`;
-  }
-  if (img && a.application_id && !img.includes(":")) {
-    return `https://cdn.discordapp.com/app-assets/${a.application_id}/${img}.png`;
-  }
-  if (a.application_id) return `https://dcdn.dstn.to/app-icons/${a.application_id}`;
+function assetUrl(a: RawActivity, img?: string): string | null {
+  if (img?.startsWith("mp:external/")) return `https://media.discordapp.net/external/${img.slice("mp:external/".length)}`;
+  if (img && a.application_id && !img.includes(":")) return `https://cdn.discordapp.com/app-assets/${a.application_id}/${img}.png`;
   return null;
 }
+
+// the game's own icon, then whatever art it sends along
+function activityIcons(a: RawActivity): Icon[] {
+  const own = ownLogo(a) && assetUrl(a, a.assets?.small_image);
+  const art = assetUrl(a, a.assets?.large_image);
+  return [
+    ...(own ? [{ src: own, padded: true }] : []),
+    ...(a.application_id ? [{ src: `https://dcdn.dstn.to/app-icons/${a.application_id}` }] : []),
+    ...(art ? [{ src: art }] : []),
+  ];
+}
+
 function parse(d: any): Presence {
   const acts: RawActivity[] = d.activities ?? [];
   const custom = acts.find((a) => a.type === 4);
@@ -105,8 +113,7 @@ function parse(d: any): Presence {
         name: a.name,
         details: a.details,
         state: a.state,
-        icon: activityIcon(a),
-        padded: ownLogo(a),
+        icons: activityIcons(a),
         start: a.timestamps?.start ?? null,
       })),
     platforms: (["desktop", "web", "mobile"] as const).filter((p) => d[`active_on_discord_${p}`]),

@@ -34,14 +34,18 @@ export function Track({ sp }: { sp: Spotify }) {
   );
 }
 
+// tries each icon in turn, then settles for the first letter
 function GameIcon({ g }: { g: Game }) {
-  const [broken, setBroken] = useState<string>();
-  const known = GAMES.find((x) => x.name.toLowerCase() === g.name.toLowerCase())?.icon;
-  const src = known ?? g.icon;
-  if (!src || src === broken) return null;
+  const [broken, setBroken] = useState<string[]>([]);
+  const known = GAMES.find((x) => x.name.toLowerCase() === g.name.toLowerCase());
+  const icon = [...(known ? [{ src: known.icon, padded: false }] : []), ...g.icons].find((i) => !broken.includes(i.src));
   return (
-    <span className="mr-2 inline-block size-5 overflow-hidden rounded-[5px] align-[-0.25em]">
-      <img src={src} alt="" onError={() => setBroken(src)} className={`size-full object-cover ${!known && g.padded ? "scale-[1.7]" : ""}`} />
+    <span aria-hidden="true" className="mr-2 inline-grid size-5 place-items-center overflow-hidden rounded-[5px] bg-fg/10 -mt-1 align-middle text-xs font-medium text-fg">
+      {icon ? (
+        <img key={icon.src} src={icon.src} alt="" onError={() => setBroken((b) => [...b, icon.src])} className={`size-full object-cover ${icon.padded ? "scale-[1.7]" : ""}`} />
+      ) : (
+        g.name[0]?.toUpperCase()
+      )}
     </span>
   );
 }
