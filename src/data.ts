@@ -94,3 +94,9 @@ export const SOCIALS: Social[] = [
   { key: "github", label: "github", href: `https://github.com/${GITHUB}` },
   { key: "email", label: "email", href: "mailto:me@diddy.pics" },
 ];
+
+// 88x31 buttons at the bottom of the page. put the image in public/img/buttons
+// and add a line here; href is optional
+export const BUTTONS: { src: string; alt: string; href?: string }[] = [
+  { src: "/img/buttons/zaryan.png", alt: "zaryan.icu", href: "https://zaryan.icu/" },
+];
