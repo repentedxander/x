@@ -96,6 +96,12 @@ export function Code() {
   );
 }
 
+// from vite.config.ts: public/ports/<name> -> true once it's a real game
+declare const __PORTS__: Record<string, boolean>;
+
+// "human fall flat" -> "humanfallflat"
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+
 export function Ports() {
   const { ports } = useGithub().readme;
   if (!ports.length) return null;
@@ -104,9 +110,12 @@ export function Ports() {
       <div className="mt-4 grid gap-x-4 gap-y-6 sm:grid-cols-2">
         {ports.map((e) => {
           const art = PORT_ART[e.name.toLowerCase()];
-          const Tag = e.href ? "a" : "div";
+          const id = slug(splitName(e.name)[0]);
+          const href = e.href ?? (id in __PORTS__ ? `/ports/${id}/` : undefined);
+          const ready = !!e.href || __PORTS__[id];
+          const Tag = href ? "a" : "div";
           return (
-            <Tag key={e.name} href={e.href} target="_blank" rel="noreferrer" className="group">
+            <Tag key={e.name} href={href} target="_blank" rel="noreferrer" className="group">
               {art && (
                 <span className="block overflow-hidden rounded-lg">
                   <img
@@ -119,7 +128,7 @@ export function Ports() {
               )}
               <span className="mt-2.5 flex justify-between gap-4">
                 <span className="font-medium text-fg">{splitName(e.name)[0]}</span>
-                <span className="group-[a]:group-hover:text-fg">{e.href ? "play" : e.role}</span>
+                <span className="group-[a]:group-hover:text-fg">{ready ? "play" : href ? "soon" : e.role}</span>
               </span>
             </Tag>
           );
